@@ -18,8 +18,13 @@ internal static class DirectDamagePatch
 
     private static bool Prefix(FsmStateAction __instance)
     {
-        return AttackGate.AllowOrFinish(__instance, "direct damage");
+        return IsWebGrabRelease(__instance) || AttackGate.AllowOrFinish(__instance, "direct damage");
     }
+
+    // The web has already caught Hornet. This hit releases control or starts death.
+    internal static bool IsWebGrabRelease(FsmStateAction action) =>
+        action is DamageHeroDirectly && action.State?.Name == "Slash End" &&
+        action.Fsm.Name == "Attack Control" && action.Fsm.Variables.FindFsmBool("Hornet Caught") != null;
 }
 
 [HarmonyPatch]
@@ -207,6 +212,9 @@ internal static class HeroControllerTakeDamagePatch
 {
     private static bool Prefix(GameObject go)
     {
+        if (FsmExecutionStack.ExecutingAction is DamageHeroDirectly direct &&
+            DirectDamagePatch.IsWebGrabRelease(direct) && go == direct.Fsm.GetOwnerDefaultTarget(direct.damager))
+            return true;
         return !AttackGate.ShouldBlock(go, "enemy contact damage");
     }
 }

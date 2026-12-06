@@ -11,7 +11,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "modcraft.silksong.fair-enemy-ai";
     public const string PluginName = "Fair Enemy AI";
-    public const string PluginVersion = "1.1.1";
+    public const string PluginVersion = "1.1.2";
 
     internal static ConfigEntry<bool> AttackGuardEnabled { get; private set; } = null!;
 
